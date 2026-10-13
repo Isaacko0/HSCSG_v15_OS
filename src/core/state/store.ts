@@ -88,9 +88,13 @@ import { makeEducaasState, setEducaasMode as eaSetMode, subscribe as eaSubscribe
 import type { SovereignCreditState } from '@core/state/sovereignCredit'
 import type { RegenState } from '@core/state/regen'
 import type { VecinalState } from '@core/state/vecinal'
+import type { ColoniaState } from '@core/state/colonya'
+import type { ZeitnusState } from '@core/state/zeitnus'
 import { makeSovereignCreditState, addAttestation as scAdd, setMode as scSetMode, exportAttestation as scExport, scoreOf as scScore } from '@core/lib/sovereignCredit'
 import { makeRegenState, addEcoTech as rgAdd, catalogByCategory as rgCat, avgSaving as rgAvg } from '@core/lib/regen'
 import { makeVecinalState, raisePropuesta as vRaise, castCommit as vCast, openReveal as vOpen, revealVote as vReveal, tally as vTally } from '@core/lib/vecinal'
+import { makeColoniaState } from '@core/lib/colonya'
+import { makeZeitnusState, createZeitnusActions } from '@core/state/zeitnus'
 import type { NostrRelayState } from '@core/state/nostrRelay'
 import { makeNostrRelayState, publishLocal as nrPublish, setRelayConfig as nrSetCfg, connect as nrConnect, disconnect as nrDisconnect } from '@core/lib/nostrRelay'
 import type { AgentMeshState } from '@core/state/agentMesh'
@@ -106,7 +110,16 @@ import { makeProofOfResponseState, issueRequest as porIssue, respond as porRespo
 import { dispatchMatch, autoAdvisory, applyDecisionTo, znuDecayOnBalance } from '@core/lib/pipeline'
 import type { BrandDNAKey, ICPProfile } from '@core/lib/agencia'
 import * as seed from '@core/state/seed'
-import type { BoundariesState } from '@core/state/boundaries'
+import type { BiotonomyState } from '@core/state/biotonomy'
+import { makeBiotonomyState } from '@core/state/biotonomy'
+import type { MASSSliceState } from '@core/state/mass'
+import { makeMASSState } from '@core/state/mass'
+import type { OpenRigState } from '@core/state/openrig'
+import { makeOpenRigState } from '@core/state/openrig'
+import type { AutogestionState } from '@core/state/autogestion'
+import { makeAutogestionState } from '@core/state/autogestion'
+import type { FSMEState } from '@core/state/fsmet'
+import { makeFSMEState } from '@core/state/fsmet'
 import { initialBoundaries, makeAuditRow } from '@core/state/boundaries'
 import type { CoworkersState } from '@core/state/coworkers'
 import { initialCoworkers, makeCoworker, makeChannel } from '@core/state/coworkers'
@@ -266,6 +279,16 @@ export interface AppState {
   sovereignCredit: SovereignCreditState
   regen: RegenState
   vecinal: VecinalState
+  colonia: ColoniaState
+  zeitnus: ZeitnusState
+  // MASS: Auto-mejora recursiva multiagente
+  mass: MASSSliceState
+  // OpenRig: Orquestación de agentes
+  openrig: OpenRigState
+  // Autogestión: Integración Virginia Network
+  autogestion: AutogestionState
+  // FSMET: Doctorado Economías Transformadoras
+  fsmet: FSMEState
   // block/buzz asimilado
   nostrRelay: NostrRelayState
   agentMesh: AgentMeshState
@@ -490,6 +513,83 @@ export interface AppState {
   setCoworkerControl: (id: string, control: { by: string; since: number; reason?: string } | null) => void
   startChannel: (coworkerId: string) => string
   postToChannel: (channelId: string, from: 'human' | 'bot', text: string) => void
+
+  // ===== +Colonia: nodo regenerativo 515ha Uruguay =====
+  colonia: ColoniaState
+  setNode: (node: import('@core/state/colonya').ColoniaNode) => void
+
+  // ===== Biotonomy: integración regenerativa =====
+  biotonomy: BiotonomyState
+  enableTQSystem: () => void
+  disableTQSystem: () => void
+  creditTQ: (did: string, amount: bigint, metadata?: Record<string, unknown>) => void
+  debitTQ: (did: string, amount: bigint, metadata?: Record<string, unknown>) => void
+  exchangeTQForPool: (did: string, poolId: string, amountTQ: bigint) => void
+  exchangePoolForTQ: (did: string, poolId: string, amountPool: bigint) => void
+  enableCPPSystem: () => void
+  disableCPPSystem: () => void
+  joinPool: (did: string, poolId: string) => void
+  leavePool: (did: string, poolId: string) => void
+  addCommitmentToPool: (poolId: string, commitment: import('@core/lib/colonya').CPPCommitmentRef) => void
+  executeCrossPoolTransfer: (fromPool: string, toPool: string, amount: bigint) => void
+  runStressTest: (poolId?: string) => void
+  enableZNUSystem: () => void
+  disableZNUSystem: () => void
+  createVesting: (vesting: import('@core/state/colonya').ZNUVesting) => void
+  releaseVesting: (did: string, amount: bigint) => void
+  createHousingLoan: (did: string, loan: import('@core/lib/colonya').HousingLoanSpec) => void
+  makeLoanPayment: (did: string, amount: bigint) => void
+  updateBasketIndex: (value: number) => void
+  scheduleAssembly: (assembly: Omit<import('@core/state/colonya').AssemblyState, 'id' | 'heldAt' | 'quorumAchieved' | 'attendance' | 'decisions'>) => void
+  holdAssembly: (assemblyId: string, attendance: number, decisions: import('@core/state/colonya').DecisionState[]) => void
+  submitProposal: (proposal: Omit<import('@core/state/colonya').ProposalState, 'id' | 'submittedAt' | 'status'>) => void
+  castVote: (vote: Omit<import('@core/state/colonya').VoteState, 'timestamp' | 'signature'>) => void
+  startGammaCarmisCohort: (participants: string[]) => void
+  completeGammaCarmisTraining: (did: string, certified: boolean) => void
+  enrollInProgram: (did: string, programId: string, tqCost: bigint) => void
+  completeProgram: (enrollmentId: string) => void
+  issueCredential: (credential: import('@core/state/colonya').SkillCredential) => void
+  recalculateMetrics: () => void
+  recalculateAlphaH: () => void
+  recalculatePPE: () => void
+  recalculateBetaCrit: () => void
+  recalculateTrustScore: () => void
+  recordGnapSync: () => void
+  recordMeshSync: () => void
+  recordOracleUpdate: () => void
+  incrementPendingCommits: () => void
+  decrementPendingCommits: () => void
+  resetColonia: () => void
+
+  // ===== Zeitnus: comunidad transición civilización consciente =====
+  zeitnus: ZeitnusState
+  initializeNode: () => void
+  advancePhase: (phase: ZeitnusPhase) => void
+  updatePhaseProgress: (progress: number) => void
+  joinCommunity: (did: DID, profiles: ParticipationProfile[]) => void
+  setCurrentUser: (did: DID) => void
+  updateUserProfiles: (did: DID, profiles: ParticipationProfile[]) => void
+  joinWorkingGroup: (did: DID, groupId: WorkingGroupId) => void
+  leaveWorkingGroup: (did: DID, groupId: WorkingGroupId) => void
+  createProposal: (groupId: WorkingGroupId, title: string, author: DID) => void
+  updateProposal: (groupId: WorkingGroupId, proposalId: string, updates: Partial<ProposalRef>) => void
+  voteProposal: (proposalId: string, vote: 'yes' | 'no' | 'abstain') => void
+  attestPrinciple: (did: DID, principleId: string) => void
+  revokeAttestation: (did: DID, principleId: string) => void
+  addContribution: (did: DID, contribution: ContributionRef) => void
+  verifyContribution: (contributionId: string) => void
+  awardCredits: (did: DID, amount: number) => void
+  setActiveTab: (tab: ZeitnusState['activeTab']) => void
+  setGuidePage: (page: number) => void
+  setSelectedGroup: (groupId: WorkingGroupId | null) => void
+  setSelectedProposal: (proposalId: string | null) => void
+  nextGuidePage: () => void
+  prevGuidePage: () => void
+  recalculateMetrics: () => void
+  recalculateGroupMetrics: (groupId: WorkingGroupId) => void
+  recalculateAll: () => void
+  recordGnapSync: (eventType: string, payload: any) => void
+
   resetAll: () => void
 }
 
@@ -787,15 +887,34 @@ export const useAppStore = create<AppState>()(
       celulas: makeCelulasState(),
       // Colony (JoinColony): gobernanza por dominios + pots
       colony: makeColonyState(),
-      // Kleros / Proof-of-Humanity: justicia como servicio + identidad soberana
-      kleros: makeKlerosState(),
-      // DeseOS / Contento.pro: método de agencia + modo anfibio
-      agencia: makeAgenciaState(),
-      nodeMode: 'postmonetario',
-      priceParity: 0.02, // 1 ZNU ~ 0.02 USDC (oráculo ReFi de referencia)
+      // +Colonia: nodo regenerativo 515ha Uruguay
+      colonia: makeColoniaState(),
+      // Zeitnus: comunidad transición civilización consciente
+      zeitnus: makeZeitnusState(),
+            // Kleros / Proof-of-Humanity: justicia como servicio + identidad soberana
+            kleros: makeKlerosState(),
+            // DeseOS / Contento.pro: método de agencia + modo anfibio
+            agencia: makeAgenciaState(),
+            nodeMode: 'postmonetario',
+            priceParity: 0.02,
 
-      // Gaia Confederation
-      gaia: makeGaiaState(),
+            // ===== Biotonomy: integración regenerativa =====
+            biotonomy: makeBiotonomyState(),
+
+            // ===== MASS: Auto-mejora recursiva multiagente =====
+            mass: makeMASSState(),
+
+            // ===== OpenRig: Orquestación de agentes =====
+            openrig: makeOpenRigState(),
+
+            // ===== Autogestión: Integración Virginia Network =====
+            autogestion: makeAutogestionState(),
+
+            // ===== FSMET: Doctorado Economías Transformadoras =====
+            fsmet: makeFSMEState(),
+
+            // Gaia Confederation
+            gaia: makeGaiaState(),
       // Symbiosky: credibilidad por convicción
       symbiosky: makeCredibilityState(),
       // Democracia DPoS por expertise
@@ -817,6 +936,7 @@ export const useAppStore = create<AppState>()(
       sovereignCredit: makeSovereignCreditState(),
       regen: makeRegenState(),
       vecinal: makeVecinalState(),
+      colonia: makeColoniaState(),
       // block/buzz asimilado
       nostrRelay: makeNostrRelayState(),
       agentMesh: makeAgentMeshState(),
@@ -1458,6 +1578,7 @@ export const useAppStore = create<AppState>()(
           pvsos: [],
           znu: { perMember: 100, demurrageThreshold: 300, demurrageRate: 0.05, priceParity: 1 },
           agents: [], goals: [], tasks: [], audit: [],
+      zeitnus: initialZeitnusState,
       // CaaS (Comunidad como Servicio reconciliado con MJ)
       caasTier: 'visitante' as CaaSTierKey,
       caasMembers: [],
@@ -1543,12 +1664,26 @@ export const useAppStore = create<AppState>()(
       celulas: makeCelulasState(),
       // Colony (JoinColony): gobernanza por dominios + pots
       colony: makeColonyState(),
+      // +Colonia: nodo regenerativo 515ha Uruguay
+      colonia: makeColoniaState(),
+      // Zeitnus: comunidad transición civilización consciente
+      zeitnus: makeZeitnusState(),
       // Kleros / Proof-of-Humanity: justicia como servicio + identidad soberana
       kleros: makeKlerosState(),
       // DeseOS / Contento.pro: método de agencia + modo anfibio
       agencia: makeAgenciaState(),
       nodeMode: 'postmonetario',
       priceParity: 0.02,
+      // ===== Biotonomy: integración regenerativa =====
+      biotonomy: makeBiotonomyState(),
+      // ===== MASS: Auto-mejora recursiva multiagente =====
+      mass: makeMASSState(),
+      // ===== OpenRig: Orquestación de agentes =====
+      openrig: makeOpenRigState(),
+      // ===== Autogestión: Integración Virginia Network =====
+      autogestion: makeAutogestionState(),
+      // ===== FSMET: Doctorado Economías Transformadoras =====
+      fsmet: makeFSMEState(),
       // Gaia Confederation
       gaia: makeGaiaState(),
       // Symbiosky: credibilidad por convicción
@@ -1605,10 +1740,17 @@ export const useAppStore = create<AppState>()(
         civilizaciones: st.civilizaciones,
         celulas: st.celulas,
         colony: st.colony,
+        colonia: st.colonia,
+        zeitnus: st.zeitnus,
         kleros: st.kleros,
         agencia: st.agencia,
         nodeMode: st.nodeMode,
         priceParity: st.priceParity,
+        biotonomy: st.biotonomy,
+        mass: st.mass,
+        openrig: st.openrig,
+        autogestion: st.autogestion,
+        fsmet: st.fsmet,
         gaia: st.gaia,
         symbiosky: st.symbiosky,
         democracia: st.democracia,
