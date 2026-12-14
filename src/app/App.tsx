@@ -46,11 +46,8 @@ import { Contenido } from '@app/screens/Contenido'
 import { Fuentes } from '@app/screens/Fuentes'
 import { Boundaries } from '@app/screens/Boundaries'
 import { Coworkers } from '@app/screens/Coworkers'
-import { Colonia } from '@app/screens/Colonia'
-import { BiotonomyIntegration } from '@app/screens/BiotonomyIntegration'
-import { OpenRigDashboard } from '@app/screens/OpenRigDashboard'
-import { AutogestionVirginia } from '@app/screens/AutogestionVirginia'
-import { FSMETDoctorado } from '@app/screens/FSMETDoctorado'
+import { MetaCrisis } from '@app/screens/MetaCrisis'
+import { Nextcloud } from '@app/screens/Nextcloud'
 
 export function App() {
   return (
@@ -101,11 +98,8 @@ export function App() {
         <Route path="fuentes" element={<Fuentes />} />
         <Route path="boundaries" element={<Boundaries />} />
         <Route path="coworkers" element={<Coworkers />} />
-        <Route path="colonia" element={<Colonia />} />
-        <Route path="biotonomy" element={<BiotonomyIntegration />} />
-        <Route path="openrig" element={<OpenRigDashboard />} />
-        <Route path="autogestion" element={<AutogestionVirginia />} />
-        <Route path="fsmet" element={<FSMETDoctorado />} />
+        <Route path="meta-crisis" element={<MetaCrisis />} />
+        <Route path="nextcloud" element={<Nextcloud />} />
         <Route path="verificacion" element={<Verificacion />} />
         <Route path="simulador" element={<Simulador />} />
       </Route>

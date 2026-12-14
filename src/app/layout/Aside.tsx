@@ -1,12 +1,7 @@
 import {
   Mountain, Database, Eye, Users, Cpu, Coins, LayoutDashboard, Network, Radio, Gauge, SlidersHorizontal, Users2, Bot, Leaf, MessagesSquare, ListChecks, Unlock, Link2, Briefcase, ShieldHalf, RefreshCw, Globe, LifeBuoy, Compass, Scale, Award, Landmark, GraduationCap, HelpCircle, Workflow, Dna, Waypoints, Boxes, PenLine,
   ChevronsLeft, ChevronsRight,
-  GitBranch, ShieldCheck, Library,
-  Map,
-  Sprout,
-  Brain,
-  Terminal,
-  Handshake,
+  GitBranch, ShieldCheck, Library, Brain, Cloud,
 } from 'lucide-react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAppStore } from '@core/state/store'
@@ -41,11 +36,6 @@ const NAV_ITEMS = [
   { key: 'trustlines', navKey: 'nav.trustlines', icon: Link2, color: 'text-teal-400', path: '/trustlines' },
   { key: 'tekitl', navKey: 'nav.tekitl', icon: Briefcase, color: 'text-sky-400', path: '/tekitl' },
   { key: 'soberania', navKey: 'nav.soberania', icon: ShieldHalf, color: 'text-emerald-400', path: '/soberania' },
-  { key: 'biotonomy', navKey: 'nav.biotonomy', icon: Sprout, color: 'text-emerald-400', path: '/biotonomy' },
-  { key: 'mass', navKey: 'nav.mass', icon: Brain, color: 'text-emerald-400', path: '/mass' },
-  { key: 'openrig', navKey: 'nav.openrig', icon: Terminal, color: 'text-emerald-400', path: '/openrig' },
-  { key: 'autogestion', navKey: 'nav.autogestion', icon: Handshake, color: 'text-emerald-400', path: '/autogestion' },
-  { key: 'fsmet', navKey: 'nav.fsmet', icon: GraduationCap, color: 'text-emerald-400', path: '/fsmet' },
   { key: 'integral', navKey: 'nav.integral', icon: RefreshCw, color: 'text-emerald-400', path: '/integral' },
   { key: 'mundus', navKey: 'nav.mundus', icon: Globe, color: 'text-sky-400', path: '/mundus' },
   { key: 'life', navKey: 'nav.life', icon: LifeBuoy, color: 'text-emerald-400', path: '/life' },
@@ -66,7 +56,8 @@ const NAV_ITEMS = [
   { key: 'fuentes', navKey: 'nav.fuentes', icon: Library, color: 'text-amber-400', path: '/fuentes' },
   { key: 'boundaries', navKey: 'nav.boundaries', icon: ShieldCheck, color: 'text-rose-400', path: '/boundaries' },
   { key: 'coworkers', navKey: 'nav.coworkers', icon: Users, color: 'text-sky-400', path: '/coworkers' },
-  { key: 'colonia', navKey: 'nav.colonia', icon: Map, color: 'text-emerald-400', path: '/colonia' },
+  { key: 'meta-crisis', navKey: 'nav.metaCrisis', icon: Brain, color: 'text-emerald-400', path: '/meta-crisis' },
+  { key: 'nextcloud', navKey: 'nav.nextcloud', icon: Cloud, color: 'text-blue-400', path: '/nextcloud' },
 ] as const
 
 interface AsideProps {
